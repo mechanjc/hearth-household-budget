@@ -40,6 +40,17 @@ All amounts are stored and displayed in USD. Standard amounts use two decimal pl
 
 The project has no required build, package installation, browser extension, or network service.
 
+## Prepare a make.fun hand-in
+
+The root `main.ts` copies `app/` and `screenshots/` into a submission output folder and writes `dossier.json` using the unchanged kit library in `vendor/`. With Node.js 22.18 or later, generate that output in a temporary location with PowerShell:
+
+```powershell
+$env:MAKEFUN_OUTPUT_DIR = Join-Path $env:TEMP "hearth-budget-output"
+node .\main.ts
+```
+
+Keep the generated output and transcript bundle out of the Git repository. The competition's submission instructions require the complete, genuine agent-session transcripts to be bundled and checked separately.
+
 ## Screenshots
 
 - `screenshots/01-desktop.png` — desktop dashboard
