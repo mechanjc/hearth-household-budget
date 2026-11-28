@@ -1,0 +1,5 @@
+[
+  { "file": "01-desktop.png", "path": "#overview", "viewport": { "width": 1440, "height": 1000 } },
+  { "file": "02-mobile.png", "path": "#overview", "viewport": { "width": 390, "height": 844 } },
+  { "file": "03-budget-chart.png", "path": "#budget", "viewport": { "width": 1280, "height": 800 } }
+]

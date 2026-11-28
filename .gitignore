@@ -1,0 +1,10 @@
+node_modules/
+out/
+output/
+transcripts.tar.gz
+*.key
+*.pem
+wallet*.json
+.env
+.env.*
+!.env.example

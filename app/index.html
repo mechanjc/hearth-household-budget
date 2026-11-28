@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1115">
+    <meta name="description" content="A private, offline household budget for managing income, expenses, and monthly goals in US dollars.">
+    <title>Hearth — Offline household budget</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="Hearth home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 15.2 16 6l11 9.2v11.1a1.7 1.7 0 0 1-1.7 1.7H6.7A1.7 1.7 0 0 1 5 26.3V15.2Z" fill="currentColor"/>
+              <path d="M12.1 28V18.4h7.8V28" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="m3.7 15.5 12.3-10 12.3 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">hearth<span>.</span></span>
+        </a>
+
+        <p class="nav-caption">YOUR HOUSEHOLD</p>
+        <nav class="main-nav">
+          <a class="nav-link active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a class="nav-link" href="#transactions">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/><circle cx="7" cy="6.5" r=".7" fill="currentColor"/><circle cx="7" cy="12" r=".7" fill="currentColor"/><circle cx="7" cy="17.5" r=".7" fill="currentColor"/></svg>
+            Transactions
+          </a>
+          <a class="nav-link" href="#budget">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V12m5 7.5V5m5 14.5v-10m5 10V8"/><path d="M2.8 20.5h18.4"/></svg>
+            Monthly plan
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="privacy-card">
+            <span class="privacy-icon" aria-hidden="true">✦</span>
+            <p class="privacy-title">Just for your home</p>
+            <p class="privacy-copy">Your numbers stay on this device. No account, no cloud.</p>
+          </div>
+          <div class="household-profile">
+            <span class="profile-avatar" aria-hidden="true">H</span>
+            <span><strong>Our household</strong><small>Private space</small></span>
+            <span class="profile-dot" aria-hidden="true"></span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Household</span><span class="breadcrumb-slash">/</span><strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="offline-label"><span class="online-dot"></span> Saved on this device</span>
+            <button class="button button-primary button-small" type="button" id="add-transaction">
+              <span class="plus-icon" aria-hidden="true">+</span> Add transaction
+            </button>
+          </div>
+        </header>
+
+        <div class="storage-warning" id="storage-warning" role="status" hidden></div>
+
+        <section class="welcome-row" aria-labelledby="welcome-title">
+          <div>
+            <p class="eyebrow"><span class="sparkle" aria-hidden="true">✳</span> YOUR MONEY, IN ONE PLACE</p>
+            <h1 id="welcome-title">A little more <em>peace of mind.</em></h1>
+            <p class="welcome-copy">Here’s how your household is doing this month.</p>
+          </div>
+          <div class="welcome-tools">
+            <label class="month-picker">
+              <span class="sr-only">Choose month</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9h17"/></svg>
+              <input id="month-filter" type="month" aria-label="Choose month">
+            </label>
+          </div>
+        </section>
+
+        <section class="summary-grid" aria-label="Monthly summary">
+          <article class="summary-card income-card">
+            <div class="summary-card-top">
+              <span class="summary-icon income-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 19V5m0 0L6.5 10.5M12 5l5.5 5.5"/></svg>
+              </span>
+              <span class="summary-label">Total income</span>
+              <span class="card-spark income-spark" aria-hidden="true">↗</span>
+            </div>
+            <p class="summary-value" id="total-income">$0.00</p>
+            <p class="summary-foot">Money coming in this month</p>
+          </article>
+          <article class="summary-card expense-card">
+            <div class="summary-card-top">
+              <span class="summary-icon expense-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14m0 0 5.5-5.5M12 19l-5.5-5.5"/></svg>
+              </span>
+              <span class="summary-label">Total expenses</span>
+              <span class="card-spark expense-spark" aria-hidden="true">↘</span>
+            </div>
+            <p class="summary-value" id="total-expenses">$0.00</p>
+            <p class="summary-foot">Money going out this month</p>
+          </article>
+          <article class="summary-card balance-card">
+            <div class="summary-card-top">
+              <span class="summary-icon balance-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 8.5h16v11H4z"/><path d="M4 8.5 6 5h12l2 3.5M15.5 14h.01"/></svg>
+              </span>
+              <span class="summary-label">Left to work with</span>
+              <span class="balance-status" id="balance-status">On track</span>
+            </div>
+            <p class="summary-value" id="net-balance">$0.00</p>
+            <p class="summary-foot">Income minus expenses</p>
+          </article>
+          <article class="summary-card savings-card">
+            <div class="summary-card-top">
+              <span class="summary-icon savings-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3.5v17m5-13.5c0-1.8-2.2-3-5-3s-5 1.2-5 3 2 2.8 5 3.5 5 1.7 5 3.5-2.2 3-5 3-5-1.2-5-3"/></svg>
+              </span>
+              <span class="summary-label">Savings rate</span>
+              <span class="savings-chip" id="savings-chip">of income</span>
+            </div>
+            <p class="summary-value" id="savings-rate">0%</p>
+            <p class="summary-foot">Your income kept this month</p>
+          </article>
+        </section>
+
+        <section class="insights-grid" aria-label="Spending and budget insights">
+          <article class="panel spending-panel" id="spending">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">THE BIG PICTURE</p>
+                <h2>Where it’s going</h2>
+              </div>
+              <span class="panel-period" id="chart-period">This month</span>
+            </div>
+            <div class="spending-content">
+              <div class="donut-wrap">
+                <div class="donut-chart" id="donut-chart" role="img" aria-label="No expenses for this month">
+                  <div class="donut-hole">
+                    <span class="donut-caption">Total spent</span>
+                    <strong id="donut-total">$0</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="category-legend" id="category-legend" aria-label="Expense categories"></div>
+            </div>
+          </article>
+
+          <article class="panel budget-panel" id="budget">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">YOUR MONTHLY PLAN</p>
+                <h2>Spending budget</h2>
+              </div>
+              <button class="text-button" type="button" id="edit-budget">Edit plan <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="budget-amount-row">
+              <div><strong id="budget-used">$0</strong><span> spent</span></div>
+              <div class="budget-total">of <strong id="budget-total">$0</strong></div>
+            </div>
+            <div class="progress-track" id="budget-progress-track" role="progressbar" aria-label="Monthly budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="budget-progress"></div>
+            </div>
+            <div class="budget-caption-row">
+              <span id="budget-caption">You’re right on track</span>
+              <strong id="budget-percent">0%</strong>
+            </div>
+            <div class="budget-divider"></div>
+            <div class="plan-note">
+              <span class="plan-note-icon" aria-hidden="true">✦</span>
+              <p id="budget-tip">A plan isn’t a limit — it’s a little more clarity for the month ahead.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel transactions-panel" id="transactions">
+          <div class="panel-heading transactions-heading">
+            <div>
+              <p class="panel-kicker">THE DETAILS</p>
+              <h2>Recent transactions <span class="transaction-count" id="transaction-count">0</span></h2>
+            </div>
+            <button class="text-button" type="button" id="view-all-transactions">View all <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="filter-row">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+              <span class="sr-only">Search transactions</span>
+              <input id="search-filter" type="search" placeholder="Search transactions..." autocomplete="off">
+            </label>
+            <label class="filter-select-wrap">
+              <span class="sr-only">Filter by type</span>
+              <select id="type-filter">
+                <option value="all">All types</option>
+                <option value="expense">Expenses</option>
+                <option value="income">Income</option>
+              </select>
+            </label>
+            <label class="filter-select-wrap">
+              <span class="sr-only">Filter by category</span>
+              <select id="category-filter"><option value="all">All categories</option></select>
+            </label>
+          </div>
+          <div class="transaction-list" id="transaction-list" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <h3>No transactions found</h3>
+            <p>Try changing your filters, or add a transaction to get started.</p>
+            <button class="button button-secondary button-small" type="button" id="empty-add-transaction">Add a transaction</button>
+          </div>
+        </section>
+
+        <section class="panel data-panel" aria-labelledby="data-title">
+          <div class="data-panel-intro">
+            <span class="data-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4"/><path d="M5 15.5v4h14v-4"/></svg>
+            </span>
+            <div><p class="panel-kicker">YOUR DATA, YOUR WAY</p><h2 id="data-title">Backups &amp; data</h2><p class="data-description">Everything stays on this device. Save a backup or move your budget whenever you like.</p></div>
+          </div>
+          <div class="data-actions">
+            <button class="button button-secondary button-small" id="export-json" type="button">Export JSON</button>
+            <button class="button button-secondary button-small" id="export-csv" type="button">Export CSV</button>
+            <button class="button button-secondary button-small" id="import-json" type="button">Import backup</button>
+            <button class="button button-quiet button-small" id="load-sample" type="button">Load sample data</button>
+            <button class="button button-quiet button-small clear-button" id="clear-data" type="button">Clear data</button>
+            <input id="import-file" type="file" accept=".json,application/json" hidden>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <span>Made for the little things that make a home.</span>
+          <span><span class="footer-lock" aria-hidden="true">◆</span> Private by design · Works offline</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="app-dialog" id="transaction-dialog" aria-labelledby="transaction-dialog-title">
+      <form id="transaction-form">
+        <div class="dialog-heading">
+          <div><p class="panel-kicker">KEEP YOUR BUDGET UP TO DATE</p><h2 id="transaction-dialog-title">Add a transaction</h2></div>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        </div>
+        <input type="hidden" id="transaction-id">
+        <div class="field-group">
+          <span class="field-label">Type</span>
+          <div class="type-toggle" role="group" aria-label="Transaction type">
+            <button class="type-option selected" type="button" data-type="expense">Expense</button>
+            <button class="type-option" type="button" data-type="income">Income</button>
+          </div>
+          <input type="hidden" id="transaction-type" value="expense">
+        </div>
+        <div class="form-grid">
+          <label class="field-group"><span class="field-label">Amount (USD)</span><span class="amount-input"><span aria-hidden="true">$</span><input id="transaction-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></span></label>
+          <label class="field-group"><span class="field-label">Date</span><input class="form-control" id="transaction-date" type="date" required></label>
+          <label class="field-group"><span class="field-label">Category</span><select class="form-control" id="transaction-category" required></select></label>
+          <label class="field-group"><span class="field-label">Account or method <span class="optional">(optional)</span></span><select class="form-control" id="transaction-method"><option value="">Choose one</option><option>Debit card</option><option>Credit card</option><option>Bank transfer</option><option>Cash</option><option>Direct deposit</option><option>Other</option></select></label>
+          <label class="field-group full-width"><span class="field-label">Short note <span class="optional">(optional)</span></span><input class="form-control" id="transaction-note" type="text" maxlength="100" placeholder="What was it for?"></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-quiet" type="button" data-close-dialog>Cancel</button>
+          <button class="button button-primary" type="submit" id="save-transaction">Save transaction</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="app-dialog budget-dialog" id="budget-dialog" aria-labelledby="budget-dialog-title">
+      <form id="budget-form">
+        <div class="dialog-heading">
+          <div><p class="panel-kicker">A PLAN THAT FEELS LIKE YOURS</p><h2 id="budget-dialog-title">Set a monthly budget</h2></div>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        </div>
+        <p class="dialog-copy">Choose the amount your household plans to spend each month. You can change it whenever life changes.</p>
+        <label class="field-group"><span class="field-label">Monthly spending budget (USD)</span><span class="amount-input"><span aria-hidden="true">$</span><input id="monthly-budget-input" type="number" min="0.01" step="0.01" required></span></label>
+        <div class="dialog-actions">
+          <button class="button button-quiet" type="button" data-close-dialog>Cancel</button>
+          <button class="button button-primary" type="submit">Save plan</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
